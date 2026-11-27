@@ -20,7 +20,7 @@
 --   whose turn it is.
 -- * Games clean themselves up: creating a game deletes any game untouched
 --   for 48 hours, and any game at all after 7 days.
--- * A game is always three rounds (describe, charades, one word); the host
+-- * A game is always three rounds (describe, one word, charades by default); the host
 --   chooses the order.
 --
 -- Idempotent; safe to re-run.
@@ -280,7 +280,7 @@ begin
     end loop;
   end if;
   -- Always exactly three rounds: the host chooses their order, nothing else.
-  foreach r in array array['describe', 'charades', 'oneword'] loop
+  foreach r in array array['describe', 'oneword', 'charades'] loop
     if not (v_rounds ? r) then v_rounds := v_rounds || to_jsonb(r); end if;
   end loop;
 

@@ -320,6 +320,8 @@ async function tests() {
   ok("host can end the game early", endG.ok && endG.state.status === "finished" && !!endG.state.final)
 
   // ── always three rounds; the host only picks the order ────────────────────
+  const r0 = await create("Default order")
+  ok("default order is describe, one word, charades", JSON.stringify((await state(r0.code, r0.token)).state.settings.rounds) === '["describe","oneword","charades"]')
   const r3 = await create("Rounds", { rounds: ["charades"] })
   ok("a short rounds list is topped up to the classic three", JSON.stringify((await state(r3.code, r3.token)).state.settings.rounds) === '["charades","describe","oneword"]')
   const r3b = await host(r3.code, r3.token, "settings", { rounds: ["oneword", "sounds", "describe", "charades", "oneword"] })

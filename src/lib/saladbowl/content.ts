@@ -32,8 +32,8 @@ export const ROUNDS: Record<RoundType, RoundInfo> = {
   },
 }
 
-/** The classic order. Every game plays all three; the host can reorder them. */
-export const ROUND_ORDER: RoundType[] = ["describe", "charades", "oneword"]
+/** The default order for a new game. Every game plays all three; the host can reorder them. */
+export const ROUND_ORDER: RoundType[] = ["describe", "oneword", "charades"]
 
 /** Team colours, straight off the tour poster. Index = team number. */
 export const TEAM_COLORS = [
