@@ -5,7 +5,7 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Menu, SlidersHorizontal, Tv, UserPlus } from "lucide-react"
+import { Check, ChevronDown, Menu, SlidersHorizontal, Tv, UserPlus } from "lucide-react"
 
 import { errorText } from "@/lib/saladbowl/api"
 import { withProfile } from "@/lib/saladbowl/seats"
@@ -28,7 +28,12 @@ export interface HostShortcut {
 
 export function TopBar({ store, snap, state, extra, hostShortcut }: ScreenProps & { extra?: ReactNode; hostShortcut?: HostShortcut }) {
   const [open, setOpen] = useState(false)
+  const [switching, setSwitching] = useState(false)
   const me = state.me
+  // Two or more players on this phone: the name becomes the way to swap.
+  const shared = snap.seats.length > 1
+  // Down to one player while the sheet was open: forget it, or it would reopen by itself when a second is added.
+  if (switching && !shared) setSwitching(false)
   return (
     <>
       <header className="sb-topbar">
@@ -43,11 +48,26 @@ export function TopBar({ store, snap, state, extra, hostShortcut }: ScreenProps 
           {state.code}
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          {me && (
+          {me && !shared && (
             <span className="sb-chip sb-chip--ink" style={{ maxWidth: 150, minWidth: 0 }} data-team={me.team ?? 0}>
               <TeamDot team={me.team} />
               <span>{me.name}</span>
             </span>
+          )}
+          {me && shared && (
+            <button
+              type="button"
+              className="sb-chip sb-chip--ink"
+              style={{ maxWidth: 170, minWidth: 0, minHeight: 44 }}
+              data-team={me.team ?? 0}
+              aria-haspopup="dialog"
+              aria-label={`Playing as ${me.name}. Switch player`}
+              onClick={() => setSwitching(true)}
+            >
+              <TeamDot team={me.team} />
+              <span>{me.name}</span>
+              <ChevronDown size={16} strokeWidth={3} aria-hidden style={{ flex: "none" }} />
+            </button>
           )}
           {extra}
           <MuteButton />
@@ -57,7 +77,77 @@ export function TopBar({ store, snap, state, extra, hostShortcut }: ScreenProps 
         </div>
       </header>
       <RoomMenu store={store} snap={snap} state={state} open={open} onClose={() => setOpen(false)} hostShortcut={hostShortcut} />
+      <SeatSwitcher
+        store={store}
+        snap={snap}
+        state={state}
+        open={switching && shared}
+        onClose={() => setSwitching(false)}
+        onMore={() => {
+          setSwitching(false)
+          setOpen(true)
+        }}
+      />
     </>
+  )
+}
+
+/** Opened from the name at the top when this phone holds several players: pick who is playing. */
+function SeatSwitcher({
+  store,
+  snap,
+  state,
+  open,
+  onClose,
+  onMore,
+}: ScreenProps & { open: boolean; onClose: () => void; onMore: () => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Who's playing?">
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <p style={{ margin: 0, fontSize: "0.95rem" }}>
+          This phone is shared. Tap a name to play as them. It switches by itself when it&apos;s their turn.
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 6 }}>
+          {snap.seats.map((s) => {
+            const p = state.players.find((x) => x.id === s.playerId)
+            const active = snap.seat?.playerId === s.playerId
+            const name = p?.name ?? s.name ?? "Player"
+            return (
+              <Button
+                key={s.playerId}
+                variant={active ? "team" : "paper"}
+                data-team={p?.team ?? 0}
+                aria-pressed={active}
+                style={{ justifyContent: "space-between", textAlign: "left" }}
+                onClick={() => {
+                  // No "now playing as" message: the name at the top changes once the
+                  // server has confirmed the seat, and that is the confirmation.
+                  if (!active) store.switchSeat(s.playerId)
+                  onClose()
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                  <TeamDot team={p?.team} />
+                  <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{name}</span>
+                </span>
+                {active && (
+                  <span className="sb-cond" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "0.82rem", flex: "none" }}>
+                    <Check size={18} strokeWidth={3.5} /> Playing now
+                  </span>
+                )}
+              </Button>
+            )
+          })}
+        </div>
+        {state.status !== "finished" && (
+          <div>
+            <button type="button" className="sb-link" onClick={onMore}>
+              Add another player
+            </button>
+          </div>
+        )}
+      </div>
+    </Sheet>
   )
 }
 

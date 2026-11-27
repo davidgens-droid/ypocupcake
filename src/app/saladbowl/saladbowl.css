@@ -734,6 +734,18 @@ button.sb-chip:active { transform: scale(0.96); }
 .sb-topbar-code small { font-family: var(--sb-cond); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.22em; opacity: 0.7; }
 /* Narrow phones: give the name chip the room instead of the word "Game". */
 @media (max-width: 380px) { .sb-topbar-code small { display: none; } }
+/* Shared phone: the name chip is a button with a chevron, and it is the only
+   thing in the bar that can shrink. Give it the "Game" label's room on any
+   phone; next to three buttons (a host) on a narrow phone, tighten the spacing
+   so the name stays readable; on the very narrowest, drop the chevron rather
+   than the name. */
+@media (max-width: 440px) { .sb-topbar:has(button.sb-chip) .sb-topbar-code small { display: none; } }
+@media (max-width: 380px) {
+  .sb-topbar button.sb-chip:has(~ .sb-iconbtn ~ .sb-iconbtn ~ .sb-iconbtn) { padding-left: 8px; padding-right: 7px; gap: 5px; }
+  .sb-topbar:has(button.sb-chip ~ .sb-iconbtn ~ .sb-iconbtn ~ .sb-iconbtn) { gap: 6px; }
+  .sb-topbar div:has(> button.sb-chip ~ .sb-iconbtn ~ .sb-iconbtn ~ .sb-iconbtn) { gap: 5px !important; }
+}
+@media (max-width: 340px) { .sb-topbar button.sb-chip:has(~ .sb-iconbtn ~ .sb-iconbtn ~ .sb-iconbtn) > svg { display: none; } }
 
 /* ── motion ─────────────────────────────────────────────────────────────── */
 
