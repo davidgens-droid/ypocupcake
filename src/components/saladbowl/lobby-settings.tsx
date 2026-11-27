@@ -88,6 +88,8 @@ function SettingsBody({ store, snap, state, onClose }: ScreenProps & { onClose: 
   const wordsExist = state.bowl.total > 0
   // Games made before this rule existed carry no value: only true is "on".
   const noProperNouns = s.noProperNouns === true
+  // The same for the word check: games made before it existed are not checked.
+  const wordCheck = s.wordCheck === true
   // The other way round for the idea machine: no value means "on", only false is "off".
   const aiHelper = s.aiHelper !== false
   // Phrases are allowed unless the host said otherwise: only false is "one word only".
@@ -468,12 +470,35 @@ function SettingsBody({ store, snap, state, onClose }: ScreenProps & { onClose: 
         )}
       </Section>
 
+      {/* ── word check ── */}
+      {/* Entries are checked as they are written; what is already in the bowl is never rechecked. */}
+      <Section
+        title="Word check"
+        note={
+          wordCheck
+            ? "Every entry is checked before it goes in the bowl. Gibberish and misspellings are sent back."
+            : noProperNouns
+              ? "Spelling is not checked: typos and inside jokes go in. Names are still turned away."
+              : "Anything goes in, typos and inside jokes included."
+        }
+      >
+        <div className="sb-seg" role="group" aria-label="Word check">
+          <button type="button" aria-pressed={wordCheck} disabled={working} onClick={() => void save({ wordCheck: true })}>
+            On
+          </button>
+          <button type="button" aria-pressed={!wordCheck} disabled={working} onClick={() => void save({ wordCheck: false })}>
+            Off
+          </button>
+        </div>
+        {wordCheck && <p style={{ margin: 0, fontSize: "0.92rem" }}>Playing with made-up words or family in-jokes? Switch this off.</p>}
+      </Section>
+
       {/* ── proper nouns ── */}
       <Section
         title="Proper nouns"
         note={
           noProperNouns
-            ? "No names of people, places, brands or titles. Everyday things only."
+            ? "No names of people, places, brands or titles. Every entry is checked, and names are turned away."
             : "Names, places and titles are fair game."
         }
       >
@@ -485,9 +510,12 @@ function SettingsBody({ store, snap, state, onClose }: ScreenProps & { onClose: 
             No proper nouns
           </button>
         </div>
-        {/* The game never checks words against this rule, so nothing is thrown out. */}
+        {/* Entries are checked as they are written. Switching the rule on never
+            goes back over the bowl, so nothing is thrown out. */}
         {noProperNouns && wordsExist && (
-          <p style={{ margin: 0, fontSize: "0.92rem" }}>Words already written stay. Ask anyone who used a name to swap it.</p>
+          <p style={{ margin: 0, fontSize: "0.92rem" }}>
+            Words already in the bowl are not rechecked. Ask anyone who used a name to swap it.
+          </p>
         )}
       </Section>
 

@@ -45,6 +45,8 @@ if (plain.startsWith("ok")) {
   else console.log("[dev-against-test] env of interest:", Object.keys(process.env).filter((k) => /PROXY|CERT|CA_|SSL|TLS|SANDBOX|NODE_OPTIONS/i.test(k)).map((k) => `${k}=${(process.env[k] ?? "").slice(0, 60)}`).join(" | ") || "(none)")
 }
 
+const WITH_AI = process.argv.includes("--ai")
+if (WITH_AI) console.log("[dev-against-test] --ai: model calls are live and billed")
 const child = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["next", "dev", "-p", "3001"], {
   cwd: ROOT,
   stdio: "inherit",
@@ -54,7 +56,9 @@ const child = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["next", "
     NEXT_PUBLIC_SUPABASE_URL: env.TEST_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: env.TEST_SUPABASE_ANON_KEY,
     NODE_OPTIONS: nodeOptions,
-    ANTHROPIC_API_KEY: "",
+    // --ai keeps the Anthropic key from .env.local, for testing features that
+    // need a real model call (Salad Bowl's word check and idea helper).
+    ...(WITH_AI ? {} : { ANTHROPIC_API_KEY: "" }),
     OPENAI_API_KEY: "",
     RESEND_API_KEY: "",
   },

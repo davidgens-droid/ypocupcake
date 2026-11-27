@@ -102,6 +102,29 @@ export const api = {
     }),
 }
 
+/**
+ * Add a word through the checking route (POST /api/saladbowl/word): it checks
+ * the entry with AI (real word? proper noun?) according to the game's
+ * settings, then adds it with saladbowl_add_word. Same result shape as
+ * api.addWord, plus two extra refusals: "not_word" (may carry `suggestion`)
+ * and "proper_noun".
+ */
+export async function addWordChecked(code: string, token: string, text: string): Promise<Result<{ state: GameState }>> {
+  try {
+    const res = await fetch("/api/saladbowl/word", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code, token, text }),
+      signal: AbortSignal.timeout(15000),
+    })
+    const body = (await res.json().catch(() => null)) as Result<{ state: GameState }> | null
+    if (!body) return { ok: false, error: "network" }
+    return body
+  } catch {
+    return { ok: false, error: "network" }
+  }
+}
+
 export type IdeaKind = "words" | "themes"
 
 /** AI helper: word ideas for the current theme, or theme ideas for the host. */
@@ -147,6 +170,10 @@ export function errorText(code: string): string {
       return "That didn't look right. Try again."
     case "letter":
       return "That doesn't start with tonight's letter."
+    case "not_word":
+      return "That doesn't look like a real word. Check the spelling?"
+    case "proper_noun":
+      return "No proper nouns tonight. That one's a name. Try an everyday thing."
     case "one_word":
       return "One word only tonight. No spaces."
     case "every_word":

@@ -369,6 +369,15 @@ async function tests() {
   const mw5 = await host(mw.code, mw.token, "settings", { letter: "", multiWord: "nope", everyWord: 1 })
   ok("non-boolean values fall back to the defaults", mw5.ok && mw5.state.settings.multiWord === true && mw5.state.settings.everyWord === false, mw5.state?.settings)
 
+  // ── the word check is a stored switch (the check itself runs in the app) ──
+  ok("wordCheck defaults to on", mws.wordCheck === true, mws)
+  const wc1 = await host(mw.code, mw.token, "settings", { wordCheck: false })
+  ok("host can switch wordCheck off", wc1.ok && wc1.state.settings.wordCheck === false, wc1.state?.settings)
+  const wc2 = await host(mw.code, mw.token, "settings", { theme: "Anything" })
+  ok("…and it stays off through an unrelated settings change", wc2.ok && wc2.state.settings.wordCheck === false)
+  const wc3 = await host(mw.code, mw.token, "settings", { wordCheck: "maybe" })
+  ok("a non-boolean value falls back to on", wc3.ok && wc3.state.settings.wordCheck === true, wc3.state?.settings)
+
   // ── got-it → undo → got-it is not a free skip ─────────────────────────────
   const gz = await setup(4, { skipRule: "none" }, 3)
   sn = (await host(gz.code, gz.hostToken, "start")).state

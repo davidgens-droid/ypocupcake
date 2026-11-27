@@ -45,6 +45,14 @@ export interface Settings {
    * the first ("Banana split"). Off by default; test with `=== true`.
    */
   everyWord?: boolean
+  /**
+   * Are entries checked as real words or names (no gibberish, no
+   * misspellings) before they go in the bowl? On by default for new games;
+   * absent in games created before the check existed, where it is off, so
+   * test with `=== true`. The check (and the enforcement of noProperNouns)
+   * is an AI call made by the /api/saladbowl/word route.
+   */
+  wordCheck?: boolean
   teams: { name: string }[] // 2–4; index = team number
   rounds: RoundType[] // always all three, in play order
 }
@@ -153,5 +161,6 @@ export interface Seat {
 }
 
 export type Ok<T = object> = { ok: true } & T
-export type Fail = { ok: false; error: string }
+/** `suggestion`: only with error "not_word", the spelling the checker thinks was meant. */
+export type Fail = { ok: false; error: string; suggestion?: string }
 export type Result<T = object> = Ok<T> | Fail

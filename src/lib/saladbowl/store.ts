@@ -9,7 +9,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 import type { RealtimeChannel } from "@supabase/supabase-js"
 
-import { api, sb, type HostAction, type TurnAction } from "./api"
+import { addWordChecked, api, sb, type HostAction, type TurnAction } from "./api"
 import { forgetGame, loadSeats, parseSeatHash, rememberName, saveSeats } from "./seats"
 import { buzz, keepAwake, sfx } from "./sound"
 import type { GameState, Result, Seat, Settings } from "./types"
@@ -373,7 +373,11 @@ export class GameStore {
   addWord(text: string) {
     const token = this.snap.seat?.token
     if (!token) return Promise.resolve<Result>({ ok: false, error: "no_seat" })
-    return this.run("word:add", () => api.addWord(this.code, token, text))
+    // With the word check on, or the no-proper-nouns rule, the entry goes
+    // through the checking route; otherwise straight to the database.
+    const s = this.snap.state?.settings
+    const checked = s?.wordCheck === true || s?.noProperNouns === true
+    return this.run("word:add", () => (checked ? addWordChecked(this.code, token, text) : api.addWord(this.code, token, text)))
   }
 
   removeWord(wordId: string) {

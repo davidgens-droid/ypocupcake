@@ -29,6 +29,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import { createClient } from "@supabase/supabase-js"
 
 import { AI_MODEL } from "@/lib/ai/model"
+import { norm } from "@/lib/saladbowl/words"
 
 export const maxDuration = 30
 
@@ -236,15 +237,6 @@ function pick<T>(list: readonly T[], n: number): T[] {
     out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0])
   }
   return out
-}
-
-/** Comparison form, mirroring saladbowl__norm: lower-case, no punctuation, single spaces. */
-function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim()
 }
 
 /** Player-written text goes into the prompt as data: no tags, no control characters. */

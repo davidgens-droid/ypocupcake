@@ -214,6 +214,7 @@ declare
   v_ai_helper boolean := true;
   v_multi boolean := true;
   v_every boolean := false;
+  v_word_check boolean := true;
   v_teams jsonb := '[]'::jsonb;
   v_rounds jsonb := '[]'::jsonb;
   v_defaults text[] := array['Lettuce Zeppelin', 'The Beet-les', 'Radishhead', 'Kale Halen'];
@@ -248,6 +249,14 @@ begin
   -- default. Both are enforced by saladbowl__word_error.
   if jsonb_typeof(v->'multiWord') = 'boolean' then v_multi := (v->>'multiWord')::boolean; end if;
   if jsonb_typeof(v->'everyWord') = 'boolean' then v_every := (v->>'everyWord')::boolean; end if;
+  -- wordCheck: should entries be checked as real words or names (no gibberish,
+  -- no misspellings) before they go in the bowl? On by default. The check is
+  -- an AI call made by the app's /api/saladbowl/word route, which then adds
+  -- the word through saladbowl_add_word; this function only stores the switch.
+  if jsonb_typeof(v->'wordCheck') = 'boolean' then v_word_check := (v->>'wordCheck')::boolean; end if;
+  -- A game made before the check existed carries no value and counts as off:
+  -- an unrelated settings change must not switch the check on unasked.
+  if p_old is not null and not (v ? 'wordCheck') then v_word_check := false; end if;
 
   if jsonb_typeof(v->'teams') = 'array' then
     v_n := least(greatest(jsonb_array_length(v->'teams'), 2), 4);
@@ -286,6 +295,7 @@ begin
     'aiHelper', v_ai_helper,
     'multiWord', v_multi,
     'everyWord', v_every,
+    'wordCheck', v_word_check,
     'teams', v_teams,
     'rounds', v_rounds
   );

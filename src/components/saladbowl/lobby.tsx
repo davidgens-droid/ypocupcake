@@ -104,6 +104,8 @@ function HostDesk({ settings, nudge, onRules }: { settings: Settings; nudge: boo
     // Old games carry no value and allow phrases: only false is "one word only".
     // "Every word" is only in force with phrases allowed and a letter set.
     s.multiWord === false ? "One word only" : s.everyWord === true && s.letter ? `Every word starts with ${s.letter}` : "Phrases allowed",
+    // Games made before the word check existed carry no value and are not checked: only true is "on".
+    s.wordCheck === true ? "Word check on" : "Word check off",
     s.noProperNouns === true ? "No proper nouns" : "Proper nouns allowed",
     // Games made before this switch existed carry no value: only false is "off".
     s.aiHelper !== false ? "Idea machine on" : "Idea machine off",
@@ -223,7 +225,7 @@ export function Lobby({ store, snap, state }: ScreenProps) {
         }
         hostShortcut={
           me.host
-            ? { label: "Set list & rules", note: "Theme, starting letter, multiple words, proper nouns, the idea machine, words each, turn length, teams, the order of the sets and skipping.", onClick: openRules }
+            ? { label: "Set list & rules", note: "Theme, starting letter, multiple words, the word check, proper nouns, the idea machine, words each, turn length, teams, the order of the sets and skipping.", onClick: openRules }
             : undefined
         }
       />
@@ -402,6 +404,18 @@ export function Lobby({ store, snap, state }: ScreenProps) {
               </div>
             </div>
           )}
+          {/* Only when the host has the word check on (old games carry no value: off). */}
+          {s.wordCheck === true && (
+            <div className="sb-row" style={{ alignItems: "flex-start" }}>
+              <span className="sb-row-key" style={{ minWidth: 0, width: 56, flex: "none", paddingTop: 2 }}>
+                Check
+              </span>
+              <div className="sb-row-grow">
+                <div className="sb-row-title">Real words only</div>
+                <div style={{ fontSize: "0.92rem", marginTop: 2 }}>Spelling is checked as you write.</div>
+              </div>
+            </div>
+          )}
           {s.noProperNouns === true && (
             <div className="sb-row" style={{ alignItems: "flex-start" }}>
               <span className="sb-row-key" style={{ minWidth: 0, width: 56, flex: "none", paddingTop: 2 }}>
@@ -409,7 +423,7 @@ export function Lobby({ store, snap, state }: ScreenProps) {
               </span>
               <div className="sb-row-grow">
                 <div className="sb-row-title">No proper nouns</div>
-                <div style={{ fontSize: "0.92rem", marginTop: 2 }}>Everyday things only: no names of people, places, brands or titles.</div>
+                <div style={{ fontSize: "0.92rem", marginTop: 2 }}>Names of people, places, brands and titles are turned away.</div>
               </div>
             </div>
           )}
